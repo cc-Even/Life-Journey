@@ -24,6 +24,9 @@
   let selected = 0;
   let playing = false;
   let playTimer;
+  let nextDay = null;
+  let nextDayAt = 0;
+  let remainingDelay = 0;
   let startWhenVisible = false;
   let dayPhoto;
   let activeItineraryCountry = '';
@@ -109,7 +112,7 @@
     const exact = group.find(photo => day.sights.includes(photo.title));
     return exact || group.find(photo => photo.city === city || city.includes(photo.city)) || group[0];
   }
-  function showDay(index, animate, startOnly = false) {
+  function showDay(index, {animate = false, startOnly = false, preserveView = false} = {}) {
     selected = Math.max(0,Math.min(days.length-1,index));
     const day = days[selected];
     dayPhoto = photoFor(day);
@@ -141,40 +144,51 @@
       strip.scrollTo({left:strip.scrollLeft+delta-strip.clientWidth/2+tick.offsetWidth/2,behavior:reduceMotion.matches?'instant':'smooth'});
     }
     hideCountry();
-    map.setDay(selected,{animate:animate && !reduceMotion.matches,duration:2550,startOnly});
+    return map.setDay(selected,{animate:animate && !reduceMotion.matches,duration:2550,startOnly,preserveView});
   }
-  function chooseDay(index) { stopPlaying(); showDay(index,true); }
+  function chooseDay(index) { stopPlaying(); showDay(index,{animate:true}); }
   function updatePlayControl() {
     $('play').innerHTML = icon(playing?'pause':'play') + '<span>' + (playing?'暂停播放':'自动播放') + '</span>';
     $('play').setAttribute('aria-pressed',String(playing));
   }
-  function stopPlaying() {
+  function stopPlaying(keepSchedule = false) {
     startWhenVisible = false;
     clearTimeout(playTimer);
-    if (playing) map.pause?.();
+    if (keepSchedule && playing) remainingDelay = Math.max(0,nextDayAt-performance.now());
+    else nextDay = null;
+    map.pause();
     playing = false;
     updatePlayControl();
   }
-  function playDay(index) {
-    showDay(index,true);
+  function scheduleDay(index, delay) {
+    nextDay = index;
+    nextDayAt = performance.now() + delay;
     playTimer = setTimeout(() => {
-      if (selected===days.length-1) stopPlaying();
-      else playDay(selected+1);
-    },3850);
+      nextDay = null;
+      if (index === days.length) stopPlaying();
+      else playDay(index);
+    },delay);
+  }
+  function playDay(index) {
+    const duration = showDay(index,{animate:true,preserveView:true});
+    // Let the final stop remain visible after the camera and traveler arrive.
+    scheduleDay(index+1,Math.max(3850,duration+1300));
   }
   function startPlaying() {
     startWhenVisible = false;
     playing = true;
     updatePlayControl();
-    if (selected===0 || selected===days.length-1) {
-      showDay(0,false,true);
+    if (nextDay !== null) {
+      scheduleDay(nextDay,Math.max(remainingDelay,map.resume()));
+    } else if (selected===0 || selected===days.length-1) {
+      showDay(0,{startOnly:true});
       // Give the departure marker a moment on screen before the first flight.
-      playTimer = setTimeout(() => playDay(0),1500);
+      scheduleDay(0,1500);
     } else {
       playDay(selected);
     }
   }
-  $('play').addEventListener('click',() => playing ? stopPlaying() : startPlaying());
+  $('play').addEventListener('click',() => playing ? stopPlaying(true) : startPlaying());
   $('prev-day').addEventListener('click',() => chooseDay(selected-1));
   $('next-day').addEventListener('click',() => chooseDay(selected+1));
   $('day-photo-open').addEventListener('click',() => { stopPlaying(); window.travelGallery.openPhoto(dayPhoto,photos[days[selected].country]); });
@@ -254,14 +268,14 @@
       if (initialLoad && !document.hidden) {
         startPlaying();
       } else {
-        showDay(target ?? selected,target !== null,target === null && selected === 0);
+        showDay(target ?? selected,{animate:target !== null,startOnly:target === null && selected === 0});
         startWhenVisible = initialLoad;
       }
     }
     window.scrollTo({top:0,behavior:'instant'});
   }
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden && playing) stopPlaying();
+    if(document.hidden && playing) stopPlaying(true);
     else if(!document.hidden && startWhenVisible) startPlaying();
   });
   window.addEventListener('hashchange',()=>switchView());
