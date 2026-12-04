@@ -8,7 +8,6 @@
   const focusPalette = {TR:'#ece0bf',EG:'#ebdfc4',IT:'#e5dfc3',HR:'#e7ddc0',BA:'#e2dbc4',ME:'#e6daba',AL:'#e6d9bd',GR:'#e8ddc3',CN:'#e9dfc7',SG:'#e6dec7'};
   const geo = (lon,lat) => [420+(lon-22.6)*19.8,205-(lat-37.3)*24.1];
   const regional = {lon:22.6,lat:37.3,scale:1};
-  const world = {lon:57.9,lat:28,scale:0.365};
   const assetsURL = new URL('assets/', document.currentScript?.src || document.baseURI);
   const svgNode = (tag, attrs = {}, parent) => {
     const node = document.createElementNS(NS, tag);
@@ -23,6 +22,15 @@
     vatican:[12.454,41.903], dubrovnik:[18.093,42.642], mostar:[17.815,43.337], kotor:[18.77,42.425],
     tirana:[19.818,41.328], athens:[23.728,37.977], chongqing:[106.55,29.56], singapore:[103.994,1.364]
   };
+  const allStops = Object.values(place).concat(
+    (window.ITINERARY?.days || []).flatMap(day => day.stops.map(stop => [stop.lon, stop.lat]))
+  );
+  const longitudes = allStops.map(([lon]) => lon);
+  const latitudes = allStops.map(([,lat]) => lat);
+  const west = Math.min(...longitudes), east = Math.max(...longitudes);
+  const south = Math.min(...latitudes), north = Math.max(...latitudes) + 2;
+  const world = {lon:(west+east)/2,lat:(south+north)/2,scale:.365};
+  const routeWidth = (east-west)*19.8, routeHeight = (north-south)*24.1;
   const roads = [
     ['istanbul','goreme',[[30.34,40.75],[31.57,40.75],[32.77,39.96],[33.16,39.5],[33.76,38.87]]],
     ['goreme','antalya',[[34.02,38.38],[33.34,38.13],[32.49,37.86],[31.84,37.44],[31.76,37.08],[31.44,36.86]]],
@@ -76,6 +84,9 @@
 .j-atlas .j-inset{position:absolute;right:13px;bottom:13px;padding:4px 5px 5px;width:clamp(92px,17%,146px);border:1px solid #8d9d8c99;background:#f5f0dfed;color:#46574e;box-shadow:0 2px 5px #47574b18;cursor:pointer;text-align:left;border-radius:2px}
 .j-atlas .j-inset svg{display:block;width:100%;aspect-ratio:2.2;overflow:hidden;background:#c5dad5}
 .j-atlas .j-inset span{display:flex;align-items:center;justify-content:space-between;font:600 10px/1.3 "Noto Sans CJK SC",sans-serif;letter-spacing:.12em;margin:3px 0 0}
+.j-atlas .j-inset[data-world="true"]{width:auto;padding:7px 9px}
+.j-atlas .j-inset[data-world="true"] svg{display:none}
+.j-atlas .j-inset[data-world="true"] span{gap:8px;margin:0}
 .j-atlas .j-inset i{font:normal 10px/1 Georgia,serif;letter-spacing:0}
 .j-atlas .j-north{position:absolute;left:14px;bottom:14px;width:39px;height:59px;pointer-events:none;opacity:.85}
 .j-atlas .j-scale{position:absolute;bottom:14px;left:65px;min-width:42px;text-align:center;border:solid #586a5c;border-width:0 1px 2px;font:10px/1.3 Georgia,serif;letter-spacing:.03em;color:#526453}
@@ -167,9 +178,12 @@
     const northBadge=svgNode('svg',{class:'j-north',viewBox:'0 0 40 60','aria-hidden':'true'},container);
     northBadge.innerHTML='<text x="20" y="10" fill="#475a50" font-family="Georgia,serif" font-weight="bold" font-size="12" text-anchor="middle">N</text><g stroke="#657568" stroke-width=".7"><circle cx="20" cy="36" r="10" fill="none"/><path d="m20 14 3.4 18.8L36 36l-12.6 3L20 55l-3-16-12.6-3 12.5-3.2Z" fill="#faf5dc"/><path d="m20 14 0 22 3.4-3.2Zm0 22 0 19-3-16Zm0 0L4.4 36l12.5-3.2Zm0 0L36 36l-12.6 3Z" fill="#4b6457"/></g>';
     const scaleBar=document.createElement('span');scaleBar.className='j-scale';container.appendChild(scaleBar);
-    let camera={...regional}, chartWidth=840, chartHeight=410, pxRatio=1, full=false, frame=0, dayIndex=-1, initialCamera={...regional}, figureScale=1;
-    let activePoint=geo(...place.istanbul), activeMode='walk', activeAngle=0, activeCountry='', drag=null, preventClick=false, dayRecords=[];
-    let markerLabel='';
+    const departure = window.ITINERARY?.days[0]?.stops[0];
+    const departurePoint = departure ? [departure.lon,departure.lat] : place.chongqing;
+    let initialCamera = departurePoint[0] > 50 ? world : regional;
+    let camera={...initialCamera}, chartWidth=840, chartHeight=410, pxRatio=1, full=initialCamera===world, frame=0, figureScale=1;
+    let activePoint=geo(...departurePoint), activeMode='walk', activeAngle=0, activeCountry='', drag=null, preventClick=false, dayRecords=[];
+    let markerLabel=departure?.name || '重庆';
     function toScreen(point){
       const [cx,cy]=geo(camera.lon,camera.lat);
       return [(point[0]-cx)*camera.scale+chartWidth/2,(point[1]-cy)*camera.scale+chartHeight/2];
@@ -221,7 +235,7 @@
         if(key==='pisa'&& camera.scale<1.7)continue;
         if(continent&&key==='athens')continue;
         const shiftX=continent&&key==='rome'?-7:dx;
-        const shiftY=continent&&key==='istanbul'?-12:dy;
+        const shiftY=continent&&key==='istanbul'?-12:continent&&key==='singapore'?3:dy;
         mapText(x+shiftX*s,y+shiftY*s,label,{'text-anchor':anchor,fill:'#4f5141','font-size':11*s,'font-weight':600,stroke:'#f8f1da','stroke-width':3.2});
         hotspot(p,code,label);
       }
@@ -252,6 +266,7 @@
       miniG.setAttribute('transform','translate(120 54) scale('+miniZoom+') translate('+(-miniCenter[0])+' '+(-miniCenter[1])+')');
       const topLeft=[120+(cx-chartWidth/2/camera.scale-miniCenter[0])*miniZoom,54+(cy-chartHeight/2/camera.scale-miniCenter[1])*miniZoom];
       Object.entries({x:topLeft[0],y:topLeft[1],width:chartWidth/camera.scale*miniZoom,height:chartHeight/camera.scale*miniZoom,visibility:full?'hidden':'visible'}).forEach(([k,v])=>miniBounds.setAttribute(k,v));
+      inset.setAttribute('data-world',String(full));
       const label=full?'地中海详图':'全程概览';miniLabel.innerHTML=label+'<i aria-hidden="true">⌖</i>';inset.setAttribute('aria-label','切换到'+label);
       const km=continent?1000:camera.scale>2?100:250;
       const length=km/(111.32*Math.cos(camera.lat*Math.PI/180))*19.8*camera.scale/pxRatio;
@@ -314,7 +329,11 @@
         const verticalLimit=chartHeight/409, horizontalLimit=chartWidth/808;
         camera.scale*=Math.min(1.14,verticalLimit,horizontalLimit);
       }else{
-        camera.scale*=Math.min(1,chartWidth/820,chartHeight/320);
+        // Reserve space for the traveler's head, city labels and the overview toggle.
+        const horizontalMargin=46*pxRatio, verticalMargin=44*pxRatio;
+        const availableWidth=Math.max(chartWidth*.65,chartWidth-2*horizontalMargin);
+        const availableHeight=Math.max(chartHeight*.65,chartHeight-2*verticalMargin);
+        camera.scale=Math.min(availableWidth/routeWidth,availableHeight/routeHeight);
       }
       mapStyle();
     }
@@ -335,7 +354,7 @@
     function setDay(index,options={}){
       const day=window.ITINERARY?.days?.[index];if(!day?.stops?.length)return;
       if(frame)cancelAnimationFrame(frame);
-      frame=0;dayIndex=index;dayRecords=[];daily.replaceChildren();
+      frame=0;dayRecords=[];daily.replaceChildren();
       activeCountry='';onCountryLeave();
       const stops=day.stops;
       const endpoint=stops.at(-1);
@@ -352,6 +371,11 @@
         if(mode==='walk'||mode==='rail'||mode==='ferry')path.setAttribute('stroke-dasharray',mode==='walk'?'1 2':'3 2');
         const length=path.getTotalLength();
         if(length>.006){dayRecords.push({path,mode,length,weight:Math.max(2,Math.pow(length,.56)),end:b});}
+      }
+      if(options.startOnly){
+        markerLabel=first.name;
+        markAt(geo(first.lon,first.lat));
+        return;
       }
       function finish(){
         frame=0;markerLabel=endpoint.name;
@@ -386,6 +410,7 @@
       frame=requestAnimationFrame(step);
     }
     resize();
+    setCamera(initialCamera);
     if(window.ResizeObserver)new ResizeObserver(()=>{
       const prevW=chartWidth,prevH=chartHeight;resize();
       if(prevW!==chartWidth||Math.abs(prevH-chartHeight)>2)setCamera(initialCamera);

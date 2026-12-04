@@ -21,9 +21,10 @@
     return button;
   };
 
-  let selected = days.findIndex(day => day.date === '02-13');
+  let selected = 0;
   let playing = false;
   let playTimer;
+  let startWhenVisible = false;
   let dayPhoto;
   let activeItineraryCountry = '';
   let pendingDay = null;
@@ -108,7 +109,7 @@
     const exact = group.find(photo => day.sights.includes(photo.title));
     return exact || group.find(photo => photo.city === city || city.includes(photo.city)) || group[0];
   }
-  function showDay(index, animate) {
+  function showDay(index, animate, startOnly = false) {
     selected = Math.max(0,Math.min(days.length-1,index));
     const day = days[selected];
     dayPhoto = photoFor(day);
@@ -140,7 +141,7 @@
       strip.scrollTo({left:strip.scrollLeft+delta-strip.clientWidth/2+tick.offsetWidth/2,behavior:reduceMotion.matches?'instant':'smooth'});
     }
     hideCountry();
-    map.setDay(selected,{animate:animate && !reduceMotion.matches,duration:2550});
+    map.setDay(selected,{animate:animate && !reduceMotion.matches,duration:2550,startOnly});
   }
   function chooseDay(index) { stopPlaying(); showDay(index,true); }
   function updatePlayControl() {
@@ -148,24 +149,32 @@
     $('play').setAttribute('aria-pressed',String(playing));
   }
   function stopPlaying() {
+    startWhenVisible = false;
     clearTimeout(playTimer);
     if (playing) map.pause?.();
     playing = false;
     updatePlayControl();
   }
-  function playDay() {
-    if (!playing) return;
-    if (selected===days.length-1) {stopPlaying(); return;}
-    showDay(selected+1,true);
-    playTimer = setTimeout(playDay,3850);
+  function playDay(index) {
+    showDay(index,true);
+    playTimer = setTimeout(() => {
+      if (selected===days.length-1) stopPlaying();
+      else playDay(selected+1);
+    },3850);
   }
-  $('play').addEventListener('click',() => {
-    if(playing) return stopPlaying();
+  function startPlaying() {
+    startWhenVisible = false;
     playing = true;
     updatePlayControl();
-    showDay(selected===days.length-1?0:selected,true);
-    playTimer = setTimeout(playDay,3850);
-  });
+    if (selected===0 || selected===days.length-1) {
+      showDay(0,false,true);
+      // Give the departure marker a moment on screen before the first flight.
+      playTimer = setTimeout(() => playDay(0),1500);
+    } else {
+      playDay(selected);
+    }
+  }
+  $('play').addEventListener('click',() => playing ? stopPlaying() : startPlaying());
   $('prev-day').addEventListener('click',() => chooseDay(selected-1));
   $('next-day').addEventListener('click',() => chooseDay(selected+1));
   $('day-photo-open').addEventListener('click',() => { stopPlaying(); window.travelGallery.openPhoto(dayPhoto,photos[days[selected].country]); });
@@ -224,7 +233,7 @@
   }
 
   const titles = {map:['欧亚非漫游记','PERSONAL TRAVEL JOURNAL'],gallery:['沿途风景相册','TRAVEL PHOTOGRAPHS'],itinerary:['每日行程手记','DAILY ITINERARY']};
-  function switchView() {
+  function switchView(initialLoad = false) {
     const requested = location.hash.slice(1);
     const view = Object.hasOwn(titles,requested) ? requested : 'map';
     for(const key of Object.keys(titles)) $(key+'-view').hidden = key!==view;
@@ -242,12 +251,19 @@
     if(view==='map') {
       const target = pendingDay;
       pendingDay = null;
-      requestAnimationFrame(()=>showDay(target ?? selected,target !== null));
+      if (initialLoad && !document.hidden) {
+        startPlaying();
+      } else {
+        showDay(target ?? selected,target !== null,target === null && selected === 0);
+        startWhenVisible = initialLoad;
+      }
     }
     window.scrollTo({top:0,behavior:'instant'});
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden && playing)stopPlaying()});
-  window.addEventListener('hashchange',switchView);
-  showDay(selected,false);
-  switchView();
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden && playing) stopPlaying();
+    else if(!document.hidden && startWhenVisible) startPlaying();
+  });
+  window.addEventListener('hashchange',()=>switchView());
+  switchView(true);
 })();
