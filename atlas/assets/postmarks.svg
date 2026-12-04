@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 245 100" role="img" aria-labelledby="title">
+<title id="title">重庆至新加坡旅行邮戳</title>
+<defs>
+  <path id="upper" d="M 13,50 A 36,36 0 0 1 85,50"/>
+  <path id="lower" d="M 10,50 A 39,39 0 0 0 88,50"/>
+  <clipPath id="globe"><circle r="18"/></clipPath>
+  <filter id="press" x="-6%" y="-10%" width="112%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="12" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 5 -1.25" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in"/>
+  </filter>
+  <g id="waves" fill="none" stroke-linecap="round">
+    <path d="M74 0c11-7 19-7 31 0s18 7 30 0 19-7 31 0 19 7 31 0 20-7 32 0"/>
+    <path d="M74 6c11-7 19-7 31 0s18 7 30 0 19-7 31 0 19 7 31 0 20-7 32 0"/>
+    <path d="M74 12c11-7 19-7 31 0s18 7 30 0 19-7 31 0 19 7 31 0 20-7 32 0"/>
+  </g>
+  <mask id="under"><rect width="245" height="100" fill="white"/><g transform="rotate(-7 174 53)"><rect x="129" y="37" width="104" height="38" rx="1.7" fill="black"/></g></mask>
+</defs>
+<g opacity=".86" filter="url(#press)">
+  <g mask="url(#under)" stroke="#92917a" stroke-width="1.25" opacity=".85">
+    <use xlink:href="#waves" transform="translate(3 38) rotate(1 74 0)"/>
+  </g>
+  <g fill="none" stroke="#b26348" transform="rotate(-12 49 50)">
+    <circle cx="49" cy="50" r="43.7" stroke-width="1.8" stroke-dasharray="201 2 53 1 17 1"/>
+    <circle cx="49" cy="50" r="40.9" stroke-width=".72"/>
+    <path d="M25 61a26 26 0 0 1-1.5-19m50 0a26 26 0 0 1-1.8 20" stroke-width=".7"/>
+    <g fill="#aa6046" stroke="none" font-family="Georgia, 'Times New Roman', serif" text-anchor="middle" font-weight="bold">
+      <text font-size="8.1" letter-spacing="1.8"><textPath xlink:href="#upper" startOffset="50%">TRAVEL JOURNAL</textPath></text>
+      <text font-size="7.8" letter-spacing="2.15"><textPath xlink:href="#lower" startOffset="50%">ROAM ATLAS</textPath></text>
+      <circle cx="16" cy="54" r="1.2"/><circle cx="82" cy="54" r="1.2"/>
+    </g>
+    <g transform="translate(49 49) rotate(14)" stroke="#af694e">
+      <g clip-path="url(#globe)" fill="#b36d52" stroke="none" opacity=".83">
+        <path d="m-6-18 1.5 2-1.3 3.2.9 1.6 2.5-2.5.7 1.3-2.3 3.2-2.2-.3-.7 1.8-2-.2-.5 2.5 1.5.9 2.6-.6.7.9 1.4.2.4-2 1.3.1.9 2.3 2.1 1 .4-.8-1.2-1.8 2.1.6.8 2.4 2.2.8.5 1.4.8.3 2.5-.5 1.8 1.6-.9 2 1.3 2.3 1.1-3.3 1.8-.4.6-2 2.1.8 1.8 2.9 1.3-.4 2.6 2.1 2.5-19.2-13.7-4.5Z"/>
+        <path d="m-9.8-2.8 3.1-1.1L-4-3.2l1.1.9 3.4.5 1.7 2.9 1.6 1.6 2.7-.6-.6 1.8-2.6 2.8-1 2.5.4 1.7-1.6 2-1.6 2.8-1.8.7-1.7-2.7-.4-3.1-1.5-2 .2-2.5-1.2-1.5-4.2.2-2.2-1.9-.1-3.9zM4.5 10l1.8-2.3.2 1.7-1.3 2.5-.8.3zM-10.7-11.8l1.9 1.3-.5 2.1-1.2-.2.1-1.6zM-13-9.8l1.1-.2.1 1.7-1.4.3z"/>
+        <path d="m-19 .8 2.1.8 2.3 3.7 2.3 1.9-.4 2.2-3 1.6-3.2-2.6z"/>
+      </g>
+      <g stroke-width=".57" opacity=".78"><ellipse rx="8.5" ry="17.7"/><path d="M-18 0h36M0-18v36M-16-8.1q16 5 32 0M-16 8.1q16-5 32 0"/></g>
+      <circle r="18.2" stroke-width="1.1"/>
+    </g>
+  </g>
+  <g transform="rotate(-7 174 53)" stroke="#667d71" fill="none">
+    <rect x="128.6" y="37" width="104.4" height="38" rx="2.2" stroke-width="1.6" stroke-dasharray="128 1.5 61 .8 91"/>
+    <rect x="131" y="39.3" width="99.6" height="33.4" rx=".7" stroke-width=".55"/>
+    <path d="M152 39.8v32.4" stroke-width=".7" stroke-dasharray="1.6 1.4"/>
+    <g transform="translate(141 56) rotate(32)" fill="#667d71" stroke="none"><path d="M-.85-7.8c.3-1.3 1.4-1.3 1.7 0l.65 5.5 5.2 3.4v1.5l-5.1-1.7-.55 4.1 1.7 1.4v.9L0 6.5l-2.8.8v-.9l1.7-1.4-.55-4.1-5.1 1.7V1.1l5.2-3.4z"/></g>
+    <g fill="#5e796c" stroke="none" font-family="'Courier New', monospace" font-size="9.3" font-weight="bold" letter-spacing=".65">
+      <text x="158.5" y="51">CHONGQING</text><text x="158.5" y="66">SINGAPORE</text>
+    </g>
+    <path d="M159.3 55.6h63.5m-3.2-1.6 3.2 1.6-3.2 1.6" stroke-width=".7"/>
+  </g>
+</g>
+</svg>

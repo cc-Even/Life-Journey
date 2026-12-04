@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ee">
+  <title>欧亚非漫游记 · 行旅手记</title>
+  <meta name="description" content="在互动地图上重走从重庆到新加坡的欧亚非之旅，按日期探索沿途城市与风景。">
+  <link rel="icon" href="assets/compass.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="icons.js"></script>
+  <script defer src="itinerary.js"></script>
+  <script defer src="photos.js"></script>
+  <script defer src="atlas-map.js"></script>
+  <script defer src="gallery.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="#map" aria-label="行旅手记首页"><img src="assets/compass.svg" alt=""><span>行旅手记<small>ROAM ATLAS</small></span></a>
+      <nav class="nav-tabs" aria-label="主导航">
+        <a href="#map" data-nav="map"><i data-icon="map"></i>旅程地图</a>
+        <a href="#gallery" data-nav="gallery"><i data-icon="images"></i>风景相册</a>
+        <a href="#itinerary" data-nav="itinerary"><i data-icon="book"></i>每日行程</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow intro-kicker"><span></span><span id="kicker">PERSONAL TRAVEL JOURNAL</span></div>
+        <h1 id="page-title">欧亚非漫游记</h1>
+        <div class="trip-meta"><span class="route-meta"><i data-icon="pin"></i>重庆 <span class="route-line" aria-label="至"></span> 新加坡</span><span><i data-icon="globe"></i>3 大洲 · 9 个游览国</span><span><i data-icon="calendar"></i>02.11 — 03.20</span></div>
+      </div>
+      <img class="postmarks" src="assets/postmarks.svg" alt="">
+    </section>
+
+    <div id="map-view" class="view">
+      <div class="atlas-grid">
+        <section class="map-card panel" aria-labelledby="map-heading">
+          <div class="panel-heading">
+            <h2 id="map-heading"><i data-icon="map"></i>路线地图 <small>ROUTE MAP</small></h2>
+            <div class="legend" aria-label="路线图例"><span><b class="legend-air"></b>航班</span><span><b class="legend-road"></b>陆路</span></div>
+          </div>
+          <div class="map-frame">
+            <div id="atlas-map" role="group" aria-label="欧亚非行程互动地图"></div>
+            <div class="map-controls">
+              <button class="square" type="button" id="zoom-in" aria-label="放大地图" title="放大地图"><i data-icon="plus"></i></button>
+              <button class="square" type="button" id="zoom-out" aria-label="缩小地图" title="缩小地图"><i data-icon="minus"></i></button>
+              <button class="square reset" type="button" id="map-reset" aria-label="还原地图视野" title="还原地图视野"><i data-icon="focus"></i></button>
+            </div>
+            <div id="country-preview" class="country-preview" hidden></div>
+          </div>
+          <div class="map-foot"><span><i data-icon="pointer"></i>悬停或轻触国家，查看沿途风景</span><span class="atlas-credit">NATURAL EARTH</span></div>
+        </section>
+        <article class="journal-card panel" aria-label="当日旅行手记">
+          <div class="journal-photo">
+            <img id="day-photo" alt="">
+            <span class="country-chip"><i data-icon="pin"></i><span id="day-country"></span></span>
+            <div class="photo-place"><div class="photo-place-en" id="day-en"></div><h2 id="day-city"></h2></div>
+            <button id="day-photo-open" class="photo-expand" aria-label="放大风景照片" title="放大风景照片"><i data-icon="expand"></i></button>
+          </div>
+          <div class="journal-content">
+            <div class="journal-date"><span><i data-icon="book"></i>当日手记</span><time id="day-date"></time></div>
+            <h3 id="day-title"></h3>
+            <p id="day-desc"></p>
+            <div class="day-transport"><i id="transport-icon"></i><span id="day-transport"></span></div>
+          </div>
+        </article>
+      </div>
+
+      <section class="timeline panel" aria-labelledby="timeline-heading">
+        <div class="timeline-head"><h2 id="timeline-heading"><i data-icon="calendar"></i>行程时间轴 <small>TIMELINE</small></h2>
+          <div class="play-controls">
+            <button id="calendar-open" class="text-btn" aria-haspopup="dialog"><i data-icon="calendar"></i><span>选择日期</span><i data-icon="chevronDown"></i></button>
+            <button id="play" class="primary-btn" type="button"><i data-icon="play"></i><span>自动播放</span></button>
+          </div>
+        </div>
+        <div class="timeline-track"><button id="prev-day" class="square step-day" aria-label="前一天"><i data-icon="left"></i></button><div id="days-strip" class="days-strip" role="group" aria-label="按日期选择行程"></div><button id="next-day" class="square step-day" aria-label="后一天"><i data-icon="right"></i></button></div>
+      </section>
+
+      <section class="gallery-preview-section" aria-labelledby="preview-heading">
+        <div class="section-heading"><h2 id="preview-heading"><i data-icon="images"></i>沿途风景 <small>POSTCARDS</small></h2><a href="#gallery" class="text-link">查看相册 <i data-icon="images"></i></a></div>
+        <div class="postcard-grid" id="preview-cards"></div>
+      </section>
+    </div>
+
+    <section id="gallery-view" class="view" hidden aria-label="风景相册">
+      <div id="gallery-filters" class="filters" aria-label="按国家筛选相册"></div>
+      <div id="gallery-cards" class="postcard-grid gallery-grid"></div>
+    </section>
+
+    <section id="itinerary-view" class="view" hidden aria-label="每日行程">
+      <div id="itinerary-filters" class="filters" aria-label="按国家筛选行程"></div>
+      <div class="itinerary-list" id="itinerary-list"></div>
+    </section>
+    <footer><span>行旅手记 <b>·</b> ROAM ATLAS</span><span>重庆 <span aria-hidden="true">—</span> 新加坡</span></footer>
+  </main>
+
+  <dialog id="calendar-dialog" aria-labelledby="calendar-title"><div class="dialog-head"><h2 id="calendar-title">选择行程日期</h2><button class="square dialog-close" aria-label="关闭日期选择"><i data-icon="x"></i></button></div><div class="calendar-months" id="calendar-months"></div></dialog>
+  <dialog id="photo-dialog" aria-labelledby="lightbox-title"><button class="square dialog-close lightbox-close" aria-label="关闭照片"><i data-icon="x"></i></button><img id="lightbox-img" alt=""><div class="lightbox-info"><div><div id="lightbox-country" class="eyebrow"></div><h2 id="lightbox-title"></h2><a id="lightbox-credit" target="_blank" rel="noopener noreferrer"></a></div><div class="lightbox-actions"><button id="lightbox-prev" class="square" aria-label="上一张照片"><i data-icon="left"></i></button><button id="lightbox-next" class="square" aria-label="下一张照片"><i data-icon="right"></i></button></div></div></dialog>
+</body>
+</html>
