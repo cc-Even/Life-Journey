@@ -8,12 +8,14 @@
   <meta name="description" content="在互动地图上重走从重庆到新加坡的欧亚非之旅，按日期探索沿途城市与风景。">
   <link rel="icon" href="assets/compass.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="journal.css">
   <script defer src="icons.js"></script>
   <script defer src="itinerary.js"></script>
   <script defer src="photos.js"></script>
   <script defer src="atlas-map.js?v=2"></script>
   <script defer src="gallery.js"></script>
   <script defer src="app.js?v=2"></script>
+  <script defer src="journal.js"></script>
 </head>
 <body>
   <header class="masthead">
@@ -24,6 +26,15 @@
         <a href="#gallery" data-nav="gallery"><i data-icon="images"></i>风景相册</a>
         <a href="#itinerary" data-nav="itinerary"><i data-icon="book"></i>每日行程</a>
       </nav>
+      <div class="journal-actions">
+        <button id="like-trip" type="button" aria-pressed="false" disabled>
+          <i data-icon="heart"></i><span id="like-label">点赞</span><span id="like-count"></span>
+        </button>
+        <button id="show-comments" type="button" aria-haspopup="dialog">
+          <i data-icon="comment"></i>评论<span id="comment-count"></span>
+        </button>
+        <p id="like-feedback" role="status"></p>
+      </div>
     </div>
   </header>
   <main>
@@ -98,6 +109,24 @@
     <footer><span>行旅手记 <b>·</b> ROAM ATLAS</span><span>重庆 <span aria-hidden="true">—</span> 新加坡</span></footer>
   </main>
 
+  <dialog id="comments-dialog" aria-labelledby="comments-title">
+    <div class="dialog-head">
+      <h2 id="comments-title">旅途留言 <small>GUESTBOOK</small></h2>
+      <button type="button" class="square dialog-close" aria-label="关闭评论" autofocus><i data-icon="x"></i></button>
+    </div>
+    <form id="comment-form">
+      <textarea id="comment-message" aria-label="评论内容" maxlength="500" rows="3" required placeholder="这趟旅程，哪一站让你最想出发？"></textarea>
+      <div class="comment-tools">
+        <input id="comment-name" aria-label="昵称（选填）" maxlength="24" autocomplete="nickname" placeholder="昵称（选填）">
+        <span id="remaining">0 / 500</span>
+        <button class="primary-btn" id="submit-comment" disabled><i data-icon="plane"></i>发布评论</button>
+      </div>
+    </form>
+    <p id="comment-feedback" role="status"></p>
+    <div class="comment-heading"><h3 id="comment-total">全部评论</h3><button type="button" id="refresh-comments">刷新</button></div>
+    <div id="comment-list"></div>
+    <button class="text-btn" id="more-comments" type="button" hidden>查看更多评论</button>
+  </dialog>
   <dialog id="calendar-dialog" aria-labelledby="calendar-title"><div class="dialog-head"><h2 id="calendar-title">选择行程日期</h2><button class="square dialog-close" aria-label="关闭日期选择"><i data-icon="x"></i></button></div><div class="calendar-months" id="calendar-months"></div></dialog>
   <dialog id="photo-dialog" aria-labelledby="lightbox-title"><button class="square dialog-close lightbox-close" aria-label="关闭照片"><i data-icon="x"></i></button><img id="lightbox-img" alt=""><div class="lightbox-info"><div><div id="lightbox-country" class="eyebrow"></div><h2 id="lightbox-title"></h2><a id="lightbox-credit" target="_blank" rel="noopener noreferrer"></a></div><div class="lightbox-actions"><button id="lightbox-prev" class="square" aria-label="上一张照片"><i data-icon="left"></i></button><button id="lightbox-next" class="square" aria-label="下一张照片"><i data-icon="right"></i></button></div></div></dialog>
 </body>

@@ -144,6 +144,7 @@
     map.setDay(selected,{animate:animate && !reduceMotion.matches,duration:2550,startOnly});
   }
   function chooseDay(index) { stopPlaying(); showDay(index,true); }
+  $('show-comments').addEventListener('click', stopPlaying);
   function updatePlayControl() {
     $('play').innerHTML = icon(playing?'pause':'play') + '<span>' + (playing?'暂停播放':'自动播放') + '</span>';
     $('play').setAttribute('aria-pressed',String(playing));
