@@ -83,10 +83,11 @@
     button.setAttribute('aria-label', '放大照片 · ' + photo.title);
     button.addEventListener('click', () => openPhoto(photo, group));
     const preview = document.createElement('img');
-    preview.src = photo.src;
     preview.alt = photo.title;
     preview.loading = 'lazy';
     preview.decoding = 'async';
+    preview.fetchPriority = 'low';
+    preview.src = photo.preview || photo.src;
     const caption = document.createElement('span');
     caption.className = 'postcard-caption';
     const title = document.createElement('strong');
@@ -121,6 +122,5 @@
   }
   const postcards = [photosByCountry.TR[1], photosByCountry.EG[0], photosByCountry.IT[0]];
   document.getElementById('preview-cards').replaceChildren(...postcards.map(photo => createCard(photo, postcards)));
-  renderGallery();
   window.travelGallery = { openPhoto, renderGallery };
 })();

@@ -57,7 +57,7 @@
       function selectPhoto(offset) {
         photoIndex = (photoIndex + offset + group.length) % group.length;
         const photo = group[photoIndex];
-        image.src = photo.src; image.alt = photo.title;
+        image.src = photo.preview || photo.src; image.alt = photo.title;
         caption.textContent = countries[country].name + ' · ' + photo.title;
         counter.textContent = (photoIndex + 1) + ' / ' + group.length;
       }
@@ -113,7 +113,7 @@
     selected = Math.max(0,Math.min(days.length-1,index));
     const day = days[selected];
     dayPhoto = photoFor(day);
-    $('day-photo').src = dayPhoto.src;
+    $('day-photo').src = dayPhoto.preview || dayPhoto.src;
     $('day-photo').alt = countries[day.country].name + '风景 · ' + dayPhoto.title;
     $('day-photo-open').title = '查看照片 · ' + dayPhoto.title;
     $('day-country').textContent = countries[day.country].name;

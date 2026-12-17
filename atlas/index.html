@@ -9,6 +9,7 @@
   <link rel="icon" href="assets/compass.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="journal.css">
+  <link id="map-relief" rel="preload" as="image" href="assets/relief.webp" fetchpriority="high">
   <script defer src="icons.js"></script>
   <script defer src="itinerary.js"></script>
   <script defer src="photos.js"></script>
@@ -67,7 +68,7 @@
         </section>
         <article class="journal-card panel" aria-label="当日旅行手记">
           <div class="journal-photo">
-            <img id="day-photo" alt="">
+            <img id="day-photo" src="assets/photos/chongqing.webp" fetchpriority="high" alt="">
             <span class="country-chip"><i data-icon="pin"></i><span id="day-country"></span></span>
             <div class="photo-place"><div class="photo-place-en" id="day-en"></div><h2 id="day-city"></h2></div>
             <button id="day-photo-open" class="photo-expand" aria-label="放大风景照片" title="放大风景照片"><i data-icon="expand"></i></button>

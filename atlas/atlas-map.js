@@ -145,7 +145,8 @@
       if(routeCountries.has(code)) {el.dataset.nation=code;el.setAttribute('aria-label',countryNames[code]+'景点照片');el.setAttribute('role','button');el.setAttribute('tabindex','0');}
     });
     const [west,north]=geo(-2,50),[east,south]=geo(47,25);
-    svgNode('image',{href:new URL('relief.webp',assetsURL).href,x:west,y:north,width:east-west,height:south-north,preserveAspectRatio:'none','pointer-events':'none',opacity:'.86'},board);
+    const relief = document.getElementById('map-relief')?.href || new URL('relief.webp',assetsURL).href;
+    svgNode('image',{href:relief,x:west,y:north,width:east-west,height:south-north,preserveAspectRatio:'none','pointer-events':'none',opacity:'.86'},board);
     const grid = svgNode('g',{fill:'none',stroke:'#798f85','stroke-opacity':'.25','stroke-width':'.65','stroke-dasharray':'1.6 3.5','pointer-events':'none'},board);
     for(let lon=-20;lon<146;lon+=5){const [x]=geo(lon,0);svgNode('path',{d:'M'+x+' -1000v3000','vector-effect':'non-scaling-stroke'},grid);}
     for(let lat=-20;lat<75;lat+=5){const [,y]=geo(0,lat);svgNode('path',{d:'M-600 '+y+'h3700','vector-effect':'non-scaling-stroke'},grid);}
